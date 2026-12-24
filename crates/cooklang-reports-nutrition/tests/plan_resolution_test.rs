@@ -273,3 +273,79 @@ fn build_plan_override_applies_to_nested_refs() {
         "{names:?}"
     );
 }
+
+/// `(value, unit)` of `name` in a staged 4-serving recipe holding `line`,
+/// planned for 3 servings (×0.75).
+fn planned_quantity(line: &str, name: &str) -> Option<(f64, String)> {
+    let base = PathBuf::from("/plan");
+    let overrides = HashMap::from([(
+        base.join("chilli.cook"),
+        format!("---\nservings: 4\n---\n\nAdd {line}.\n"),
+    )]);
+    let menu = "= Day 1 =\n\nLunch:\n\n@./chilli{3%servings}\n";
+    let plan = build_plan_from_source_with_overrides(menu, &base, None, &overrides).unwrap();
+    let ing = plan.all_ingredients.iter().find(|i| i.name == name);
+    ing.expect("ingredient in plan")
+        .quantity
+        .as_ref()
+        .map(|q| (q.value, q.unit.clone()))
+}
+
+#[test]
+fn plan_keeps_multipack_quantities_and_scales_them() {
+    assert_eq!(
+        planned_quantity("@tomatoes{2x400%g tins}", "tomatoes"),
+        Some((1.5, "400 g tins".to_string())),
+        "2 tins × 0.75, with the tin left in the unit"
+    );
+    assert_eq!(
+        planned_quantity("@kidney beans{1x400%g tin}", "kidney beans"),
+        Some((0.75, "400 g tin".to_string()))
+    );
+    assert_eq!(
+        planned_quantity("@tofu{2 x 200%g}", "tofu"),
+        Some((300.0, "g".to_string()))
+    );
+}
+
+#[test]
+fn plan_range_quantities_use_the_scaled_lower_bound() {
+    assert_eq!(
+        planned_quantity("@dark chocolate{2-4%squares}", "dark chocolate"),
+        Some((1.5, "squares".to_string()))
+    );
+}
+
+#[test]
+fn plan_locked_quantities_are_not_scaled() {
+    assert_eq!(
+        planned_quantity("@tomatoes{=400%g}", "tomatoes"),
+        Some((400.0, "g".to_string()))
+    );
+    assert_eq!(
+        planned_quantity("@chocolate{=2-4%squares}", "chocolate"),
+        Some((2.0, "squares".to_string()))
+    );
+}
+
+#[test]
+fn plan_worded_quantities_match_single_recipe_reports() {
+    // No number to scale: `some cups` is 1 cup, as in a single-recipe report.
+    assert_eq!(
+        planned_quantity("@spinach{some%cups}", "spinach"),
+        Some((1.0, "cups".to_string()))
+    );
+    assert_eq!(
+        planned_quantity("@salt{to taste}", "salt"),
+        Some((1.0, "pinch".to_string()))
+    );
+    assert_eq!(planned_quantity("@salt{}", "salt"), None);
+}
+
+#[test]
+fn plan_keeps_text_quantities_on_loose_menu_items() {
+    let menu = "= Day 1 =\n\nSnacks:\n\n@chickpeas{2x400%g tins}\n";
+    let plan = build_plan_from_source(menu, &fixtures_dir(), None).unwrap();
+    let q = plan.all_ingredients[0].quantity.as_ref().expect("quantity");
+    assert_eq!((q.value, q.unit.as_str()), (2.0, "400 g tins"));
+}

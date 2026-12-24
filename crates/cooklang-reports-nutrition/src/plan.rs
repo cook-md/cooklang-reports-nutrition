@@ -257,7 +257,8 @@ pub fn build_plan_with_overrides(
                             // recipe-expanded ingredient.
                             day.ingredients.push(ScaledIngredient {
                                 name: ing.name.clone(),
-                                quantity: ing.quantity.as_ref().and_then(quantity_to_scaled),
+                                // Menus are not scaled themselves.
+                                quantity: ing.quantity.as_ref().map(|q| quantity_to_scaled(q, 1.0)),
                                 note: ing.note.clone(),
                             });
                             continue;
@@ -390,14 +391,27 @@ fn resolve_ref_path(base_path: &Path, reference: &cooklang::RecipeReference) -> 
     p
 }
 
-fn quantity_to_scaled(q: &cooklang::Quantity) -> Option<ScaledQuantity> {
-    let value = if let &cooklang::Value::Number(n) = q.value() {
-        n.value()
-    } else {
-        return None;
+/// A parsed quantity as one number and unit, read the way single-recipe
+/// reports read it: a range by its lower bound, `2x400 g tins` as two
+/// `400 g tins`, worded amounts (`to taste`) as a nominal one.
+///
+/// `factor` is what the recipe was scaled by. cooklang has already applied it
+/// to numbers and ranges but never scales text, so the numbers in text are
+/// scaled here. (It also drops the `=` lock of a text value, so a locked
+/// `=2x400` cannot be told apart and scales too.)
+fn quantity_to_scaled(q: &cooklang::Quantity, factor: f64) -> ScaledQuantity {
+    use cooklang::Value;
+    let unit = q.unit().unwrap_or("");
+    let (value, unit) = match q.value() {
+        &Value::Number(n) => (n.value(), unit.to_string()),
+        &Value::Range { start, .. } if start.value() > 0.0 => (start.value(), unit.to_string()),
+        range @ Value::Range { .. } => crate::interpret_amount(&range.to_string(), unit),
+        Value::Text(text) => match crate::numeric_amount(text, unit) {
+            Some((n, unit)) => (n * factor, unit),
+            None => crate::interpret_amount(text, unit),
+        },
     };
-    let unit = q.unit().unwrap_or("").to_string();
-    Some(ScaledQuantity { value, unit })
+    ScaledQuantity { value, unit }
 }
 
 /// Collapse `.` and `..` segments without touching the filesystem, so a staged
@@ -485,7 +499,7 @@ fn load_recipe_ingredients(
         } else {
             out.push(ScaledIngredient {
                 name: ing.name.clone(),
-                quantity: ing.quantity.as_ref().and_then(quantity_to_scaled),
+                quantity: ing.quantity.as_ref().map(|q| quantity_to_scaled(q, factor)),
                 note: ing.note.clone(),
             });
         }

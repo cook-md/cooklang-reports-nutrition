@@ -134,20 +134,57 @@ fn parse_amount_text(s: &str) -> Option<f64> {
     (value.is_finite() && value > 0.0).then_some(value)
 }
 
+/// Split a multipack amount (`2x400`, `2 x 400`, `2×400`) into the number of
+/// packs and the pack size, the size as written. `None` for anything else.
+fn split_multipack(s: &str) -> Option<(f64, &str)> {
+    let (count, size) = s.split_once(['x', 'X', '×'])?;
+    let positive = |t: &str| {
+        let plain = t.chars().all(|c| c.is_ascii_digit() || c == '.');
+        t.parse::<f64>().ok().filter(|n| plain && *n > 0.0)
+    };
+    let size = size.trim();
+    positive(size)?;
+    Some((positive(count.trim())?, size))
+}
+
+/// True for a pack-size unit with its container (`g tins`, `oz can`).
+fn is_sized_container(unit: &str) -> bool {
+    let mut words = unit.split_whitespace();
+    let first = words.next().unwrap_or_default().to_ascii_lowercase();
+    matches!(first.as_str(), "g" | "kg" | "ml" | "l" | "oz" | "lb") && words.next().is_some()
+}
+
+/// The amount a text quantity states in numbers, if it does: a multipack
+/// (`2x400`) or a leading number (see [`parse_amount_text`]).
+///
+/// A multipack keeps its container (`2x400 g tins` is 2 of `400 g tins`),
+/// because the service weighs that unit and serves the canned food for it;
+/// without one it is a plain total (`2x400 g` is 800 g).
+pub(crate) fn numeric_amount(value: &str, unit: &str) -> Option<(f64, String)> {
+    let value = value.trim();
+    if let Some((count, size)) = split_multipack(value) {
+        if is_sized_container(unit) {
+            return Some((count, format!("{size} {}", unit.trim())));
+        }
+        return Some((count * size.parse::<f64>().ok()?, unit.to_string()));
+    }
+    parse_amount_text(value).map(|n| (n, unit.to_string()))
+}
+
 /// Interpret a cooklang quantity value string + declared unit into a numeric
 /// (amount, unit). Recipes use textual amounts heavily (`to taste`, `pinch`,
 /// ranges like `1-2`); rather than DROPPING those ingredients we map them to a
 /// nominal amount so the ingredient still resolves — a seasoning "to taste"
 /// then contributes a negligible (pinch-sized) mass instead of vanishing.
-fn interpret_amount(value_str: &str, unit: &str) -> (f64, String) {
+pub(crate) fn interpret_amount(value_str: &str, unit: &str) -> (f64, String) {
     let v = value_str.trim();
     if let Ok(n) = v.parse::<f64>() {
         if n.is_finite() && n > 0.0 {
             return (n, unit.to_string());
         }
     }
-    if let Some(n) = parse_amount_text(v) {
-        return (n, unit.to_string());
+    if let Some(amount) = numeric_amount(v, unit) {
+        return amount;
     }
     match v.to_lowercase().as_str() {
         "pinch" | "a pinch" | "pinches" => (1.0, "pinch".to_string()),
@@ -971,6 +1008,23 @@ mod amount_tests {
         for (v, e) in cases {
             assert_amount(v, e);
         }
+    }
+
+    #[test]
+    fn multipacks_count_every_pack() {
+        // The container stays in the unit: it tells the service the food is
+        // canned, and `400 g tins` is a unit it can weigh.
+        for v in ["2x400", "2 x 400", "2X400", "2×400"] {
+            assert_eq!(amount(v, "g tins"), (2.0, "400 g tins".to_string()), "{v}");
+        }
+        assert_eq!(amount("2x14.5", "oz cans"), (2.0, "14.5 oz cans".into()));
+        // No container: one plain amount.
+        assert_eq!(amount("2x400", "g"), (800.0, "g".to_string()));
+        assert_eq!(amount("2x1", "tbsp"), (2.0, "tbsp".to_string()));
+        // Not a multipack: the leading number stands, as before.
+        assert_eq!(amount("2x", "tins"), (2.0, "tins".to_string()));
+        assert_eq!(amount("2x0", "g"), (2.0, "g".to_string()));
+        assert_eq!(amount("2 extra", "cup"), (2.0, "cup".to_string()));
     }
 
     #[test]
