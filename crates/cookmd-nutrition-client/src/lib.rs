@@ -88,6 +88,23 @@ pub struct NutritionResponse {
     /// Absent when talking to a pre-allergens service.
     #[serde(default)]
     pub allergens: Option<AllergenBlock>,
+    /// Absent when the food has not been labelled, or from an older service.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub food_facts: Option<FoodFacts>,
+}
+
+/// What a food is, apart from its nutrients. An empty `plants` means the food
+/// holds none; a food nobody has labelled has no `FoodFacts` at all.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct FoodFacts {
+    pub plants: Vec<String>,
+    /// `whole`, `refined` or `mixed`.
+    #[serde(default)]
+    pub grain: Option<String>,
+    /// `live`: usually holds live cultures; `inactive`: made by fermentation,
+    /// none left when eaten.
+    #[serde(default)]
+    pub fermented: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -779,6 +796,40 @@ mod deser_tests {
         }"#;
         let parsed: NutritionResponse = serde_json::from_str(json).unwrap();
         assert!(parsed.allergens.is_none());
+    }
+
+    #[test]
+    fn food_facts_survive_a_round_trip_and_stay_absent_when_absent() {
+        let item = |facts: &str| {
+            format!(
+                r#"{{
+            "ingredient":"flour","preparation":"raw",
+            "amount":{{"value":100.0,"unit":"g","mass_g":100.0}},
+            "macros":{{"kcal":1.0,"protein_g":1.0,"fat_g":1.0,"carb_g":1.0,"fiber_g":1.0,"sugar_g":1.0,"sat_fat_g":1.0}},
+            "micros":{{}},"vitamins":{{}},"source":"usda","confidence":"confirmed","warnings":[]{facts}
+        }}"#
+            )
+        };
+        let labelled: NutritionResponse = serde_json::from_str(&item(
+            r#","food_facts":{"plants":["wheat"],"grain":"refined","fermented":null}"#,
+        ))
+        .unwrap();
+        assert_eq!(
+            labelled.food_facts,
+            Some(FoodFacts {
+                plants: vec!["wheat".into()],
+                grain: Some("refined".into()),
+                fermented: None,
+            })
+        );
+        // Templates read the re-serialized item.
+        let json = serde_json::to_value(&labelled).unwrap();
+        assert_eq!(json["food_facts"]["plants"][0], "wheat");
+
+        let unlabelled: NutritionResponse = serde_json::from_str(&item("")).unwrap();
+        assert_eq!(unlabelled.food_facts, None);
+        let json = serde_json::to_value(&unlabelled).unwrap();
+        assert!(json.get("food_facts").is_none());
     }
 
     #[test]

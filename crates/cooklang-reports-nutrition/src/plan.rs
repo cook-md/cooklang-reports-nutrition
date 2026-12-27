@@ -62,6 +62,11 @@ pub struct Plan {
     /// failure, recursion). Their ingredients are absent from every total —
     /// templates must surface these or the report silently undercounts.
     pub missing_recipes: Vec<MissingRecipe>,
+    /// Recipes asked for by servings (`{2%servings}`) that declare no numeric
+    /// `servings:`, each named once. The quantity then multiplies the whole
+    /// recipe, as in the shopping list, so per-person figures are unknown and
+    /// templates should say so.
+    pub recipes_without_servings: Vec<String>,
     /// `servings:` from the menu frontmatter (people served), when numeric.
     /// Lets templates compute per-person figures from plan totals.
     pub servings: Option<u32>,
@@ -288,6 +293,7 @@ pub fn build_plan_with_overrides(
 
     let mut in_progress: HashSet<PathBuf> = HashSet::new();
     let mut missing: Vec<MissingRecipe> = Vec::new();
+    let mut without_servings = Vec::new();
     for day in &mut plan.days {
         for meal in &mut day.meals {
             for r in &mut meal.recipes {
@@ -309,6 +315,7 @@ pub fn build_plan_with_overrides(
                     r.scale_unit.as_deref(),
                     &overrides,
                     &mut in_progress,
+                    &mut without_servings,
                 ) {
                     Ok((ings, factor)) => {
                         r.ingredients = ings;
@@ -334,6 +341,7 @@ pub fn build_plan_with_overrides(
     plan.end_date = dates.last().map(|s| (*s).clone());
     plan.unique_recipe_count = unique.len();
     plan.missing_recipes = missing;
+    plan.recipes_without_servings = without_servings;
     Ok(plan)
 }
 
@@ -353,17 +361,21 @@ fn ingredient_scale_target(ing: &CookIngredient) -> (f64, Option<String>) {
     }
 }
 
+/// The recipe's own `servings:`, when it is a number above zero.
+fn numeric_servings(recipe: &Recipe) -> Option<u32> {
+    recipe
+        .metadata
+        .servings()
+        .and_then(|s| s.as_number())
+        .filter(|&base| base > 0)
+}
+
 /// Scale `recipe` to the reference target and return the factor applied.
 /// `{3%servings}` scales *to* 3 servings (×0.5 for a 6-serving recipe). A bare
 /// number, any other unit, or a recipe without numeric `servings:` falls back
 /// to a raw multiplier.
 fn scale_recipe_to_target(recipe: &mut Recipe, value: f64, unit: Option<&str>) -> f64 {
-    let base = recipe
-        .metadata
-        .servings()
-        .and_then(|s| s.as_number())
-        .filter(|&b| b > 0);
-    let factor = match (unit, base) {
+    let factor = match (unit, numeric_servings(recipe)) {
         (Some("servings" | "serving"), Some(base)) => value / base as f64,
         _ => value,
     };
@@ -439,6 +451,7 @@ fn load_recipe_ingredients(
     scale_unit: Option<&str>,
     overrides: &HashMap<PathBuf, &str>,
     in_progress: &mut HashSet<PathBuf>,
+    without_servings: &mut Vec<String>,
 ) -> Result<(Vec<ScaledIngredient>, f64), PlanError> {
     let normalized = normalize_lexically(ref_path);
     let (canonical, src) = match overrides.get(&normalized) {
@@ -474,6 +487,12 @@ fn load_recipe_ingredients(
                 ref_path: canonical.clone(),
                 message: format!("{errs}"),
             })?;
+    if matches!(scale_unit, Some("servings" | "serving")) && numeric_servings(&recipe).is_none() {
+        let name = canonical.file_stem().unwrap_or_default().to_string_lossy();
+        if !without_servings.iter().any(|n| *n == name) {
+            without_servings.push(name.into_owned());
+        }
+    }
     let factor = scale_recipe_to_target(&mut recipe, scale, scale_unit);
 
     let mut out = Vec::new();
@@ -494,6 +513,7 @@ fn load_recipe_ingredients(
                 inner_unit.as_deref(),
                 overrides,
                 in_progress,
+                without_servings,
             )?;
             out.extend(nested);
         } else {
@@ -597,6 +617,7 @@ mod tests {
             unique_recipe_count: 1,
             all_ingredients: vec![],
             missing_recipes: vec![],
+            recipes_without_servings: vec![],
             servings: None,
         };
         let v = serde_json::to_value(&plan).unwrap();

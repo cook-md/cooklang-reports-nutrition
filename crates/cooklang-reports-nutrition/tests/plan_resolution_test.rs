@@ -171,6 +171,32 @@ fn build_plan_servings_ref_scales_to_target_servings() {
 }
 
 #[test]
+fn build_plan_names_recipes_asked_for_by_servings_that_declare_none() {
+    // With no `servings:` in the recipe, `{2%servings}` is a raw ×2, the same
+    // as in the shopping list. The plan names the recipe, so that a report can
+    // say its per-person figures are unknown.
+    let plan = |refs: &str| {
+        let menu = format!("= Day 1 =\n\nDinner:\n\n{refs}\n");
+        build_plan_from_source(&menu, &fixtures_dir(), None).unwrap()
+    };
+
+    let named = plan("@./no_servings{2%servings}, @./stew{3%servings}, @./no_servings{1%servings}");
+    assert_eq!(named.recipes_without_servings, ["no_servings"]);
+    assert_eq!(named.days[0].meals[0].recipes[0].scale, 2.0);
+
+    // A nested recipe counts too; a bare multiplier needs no servings.
+    assert_eq!(
+        plan("@./no_servings_dinner{2%servings}").recipes_without_servings,
+        ["no_servings"]
+    );
+    assert!(
+        plan("@./no_servings{2}")
+            .recipes_without_servings
+            .is_empty()
+    );
+}
+
+#[test]
 fn build_plan_bare_number_ref_stays_a_multiplier() {
     // `{2}` (no unit) is a plain scaling factor even when the recipe declares
     // servings.
