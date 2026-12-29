@@ -1,0 +1,350 @@
+[
+  {
+    "item": {
+      "amount": 200.0,
+      "ingredient": "flour",
+      "prep": "",
+      "region": "us",
+      "unit": "g"
+    },
+    "line": "@flour{200%g}"
+  },
+  {
+    "item": {
+      "amount": 2.0,
+      "ingredient": "eggs",
+      "prep": "",
+      "region": "us",
+      "unit": ""
+    },
+    "line": "@eggs{2}"
+  },
+  {
+    "item": {
+      "amount": 2.0,
+      "ingredient": "olive oil",
+      "prep": "",
+      "region": "us",
+      "unit": "tbsp"
+    },
+    "line": "@olive oil{2%tbsp}"
+  },
+  {
+    "item": {
+      "amount": 0.5,
+      "ingredient": "flour",
+      "prep": "",
+      "region": "us",
+      "unit": "cup"
+    },
+    "line": "@flour{1/2%cup}"
+  },
+  {
+    "item": {
+      "amount": 1.5,
+      "ingredient": "flour",
+      "prep": "",
+      "region": "us",
+      "unit": "cups"
+    },
+    "line": "@flour{1 1/2%cups}"
+  },
+  {
+    "item": {
+      "amount": 0.5,
+      "ingredient": "flour",
+      "prep": "",
+      "region": "us",
+      "unit": "cup"
+    },
+    "line": "@flour{½%cup}"
+  },
+  {
+    "item": {
+      "amount": 1.5,
+      "ingredient": "flour",
+      "prep": "",
+      "region": "us",
+      "unit": "cups"
+    },
+    "line": "@flour{1½%cups}"
+  },
+  {
+    "item": {
+      "amount": 0.5,
+      "ingredient": "flour",
+      "prep": "",
+      "region": "us",
+      "unit": "kg"
+    },
+    "line": "@flour{0.5%kg}"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "flour",
+      "prep": "",
+      "region": "us",
+      "unit": "cups"
+    },
+    "line": "@flour{1-2%cups}"
+  },
+  {
+    "item": {
+      "amount": 2.0,
+      "ingredient": "garlic",
+      "prep": "",
+      "region": "us",
+      "unit": "cloves"
+    },
+    "line": "@garlic{2-3%cloves}"
+  },
+  {
+    "item": {
+      "amount": 0.5,
+      "ingredient": "rice",
+      "prep": "",
+      "region": "us",
+      "unit": "cup"
+    },
+    "line": "@rice{1/2-3/4%cup}"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "milk",
+      "prep": "",
+      "region": "us",
+      "unit": "cups"
+    },
+    "line": "@milk{1 to 2%cups}"
+  },
+  {
+    "item": {
+      "amount": 2.0,
+      "ingredient": "tomatoes",
+      "prep": "",
+      "region": "us",
+      "unit": "400 g tins"
+    },
+    "line": "@tomatoes{2x400%g tins}"
+  },
+  {
+    "item": {
+      "amount": 800.0,
+      "ingredient": "tomatoes",
+      "prep": "",
+      "region": "us",
+      "unit": "g"
+    },
+    "line": "@tomatoes{2 x 400%g}"
+  },
+  {
+    "item": {
+      "amount": 2.0,
+      "ingredient": "tomatoes",
+      "prep": "",
+      "region": "us",
+      "unit": "tins"
+    },
+    "line": "@tomatoes{2x%tins}"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "salt",
+      "prep": "",
+      "region": "us",
+      "unit": "pinch"
+    },
+    "line": "@salt{}"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "salt",
+      "prep": "",
+      "region": "us",
+      "unit": "pinch"
+    },
+    "line": "@salt"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "salt",
+      "prep": "",
+      "region": "us",
+      "unit": "pinch"
+    },
+    "line": "@salt{to taste}"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "salt",
+      "prep": "",
+      "region": "us",
+      "unit": "pinch"
+    },
+    "line": "@salt{to taste%g}"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "salt",
+      "prep": "",
+      "region": "us",
+      "unit": "pinch"
+    },
+    "line": "@salt{a pinch}"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "pepper",
+      "prep": "",
+      "region": "us",
+      "unit": "dash"
+    },
+    "line": "@pepper{dash}"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "parsley",
+      "prep": "",
+      "region": "us",
+      "unit": "pinch"
+    },
+    "line": "@parsley{for garnish}"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "parsley",
+      "prep": "",
+      "region": "us",
+      "unit": "pinch"
+    },
+    "line": "@parsley{some}"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "parsley",
+      "prep": "",
+      "region": "us",
+      "unit": "cup"
+    },
+    "line": "@parsley{some%cup}"
+  },
+  {
+    "item": {
+      "amount": 2.0,
+      "ingredient": "onion",
+      "prep": "",
+      "region": "us",
+      "unit": ""
+    },
+    "line": "@onion{2 large}"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "chicken",
+      "prep": "",
+      "region": "us",
+      "unit": ""
+    },
+    "line": "@chicken{1%whole}"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "chicken",
+      "prep": "",
+      "region": "us",
+      "unit": ""
+    },
+    "line": "@chicken{1%Whole}"
+  },
+  {
+    "item": {
+      "amount": 3.0,
+      "ingredient": "apple",
+      "prep": "",
+      "region": "us",
+      "unit": ""
+    },
+    "line": "@apple{3%each}"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "flour",
+      "prep": "",
+      "region": "us",
+      "unit": "g"
+    },
+    "line": "@flour{0%g}"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "flour",
+      "prep": "",
+      "region": "us",
+      "unit": "cup"
+    },
+    "line": "@flour{0-1%cup}"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "onion",
+      "prep": "finely chopped",
+      "region": "us",
+      "unit": ""
+    },
+    "line": "@onion{1}(finely chopped)"
+  },
+  {
+    "item": {
+      "amount": 50.0,
+      "ingredient": "butter",
+      "prep": "softened, unsalted",
+      "region": "us",
+      "unit": "g"
+    },
+    "line": "@butter{50%g}(softened, unsalted)"
+  },
+  {
+    "item": {
+      "amount": 1.0,
+      "ingredient": "chives",
+      "prep": "",
+      "region": "us",
+      "unit": "tbsp"
+    },
+    "line": "@?chives{1%tbsp}"
+  },
+  {
+    "item": null,
+    "line": "@./sauces/Pesto{50%g}"
+  },
+  {
+    "item": null,
+    "line": "@./sauces/Pesto{}"
+  },
+  {
+    "item": {
+      "amount": 100.0,
+      "ingredient": "crème fraîche",
+      "prep": "",
+      "region": "us",
+      "unit": "g"
+    },
+    "line": "@crème fraîche{100%g}"
+  }
+]
