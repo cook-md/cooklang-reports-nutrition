@@ -134,6 +134,30 @@ dependencies = [
  "enum-map",
  "finl_unicode",
  "indexmap",
+ "serde",
+ "serde_yaml",
+ "smallvec",
+ "strum",
+ "thiserror",
+ "toml",
+ "toml_edit",
+ "tracing",
+ "unicase",
+ "unicode-width",
+ "yansi",
+]
+
+[[package]]
+name = "cooklang"
+version = "0.24.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "41512af60fb3242a96c3ae084200bf1e057dc381824ae9c8b0e6c4fe6ea7451d"
+dependencies = [
+ "bitflags",
+ "codesnake",
+ "enum-map",
+ "finl_unicode",
+ "indexmap",
  "prettyplease",
  "proc-macro2",
  "quote",
@@ -144,7 +168,6 @@ dependencies = [
  "syn 3.0.6",
  "thiserror",
  "toml",
- "toml_edit",
  "tracing",
  "unicase",
  "unicode-width",
@@ -174,7 +197,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "facc671d8a09f7309cc5ddf6cb01292b4747dcf57f9964be3c876dc913f66328"
 dependencies = [
  "anyhow",
- "cooklang",
+ "cooklang 0.23.0",
  "cooklang-find",
  "minijinja",
  "serde",
@@ -188,7 +211,7 @@ dependencies = [
 name = "cooklang-reports-nutrition"
 version = "0.3.2"
 dependencies = [
- "cooklang",
+ "cooklang 0.24.3",
  "cooklang-reports",
  "cookmd-nutrition-client",
  "indoc",
